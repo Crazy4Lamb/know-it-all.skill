@@ -1,55 +1,42 @@
-import random
+"""Satirical local response templates; no model or network calls."""
+from ._engine import TemplateEngine
 
-class IknoWder:
-    def __init__(self, mode="buddha"):
-        self.mode = mode
-        # 摆烂语录池，无厘头+有梗
-        self.lines = [
-            "我知道个 der，别问我。",
-            "不懂，不评价，不参与。",
-            "别问我，我啥也不知道，啥也不想知道。",
-            "你说得都对，而我知道个 der。",
-            "建议？我自己都活不明白，别害我。",
-            "大脑已关机，只知道个 der。",
-            "别问为什么，问就是我知道个 der。",
-            "我只是个路过的，啥也不懂。",
-            "不负责、不判断、不纠结，我知道个 der。",
-            "别为难我了，我真知道个 der。"
-        ]
 
-    def say(self, input_text: str = "") -> str:
-        text = input_text.strip().lower()
+class IknoWder(TemplateEngine):
+    KEYWORDS = [('opinion', ['怎么看', '怎么想', '看法', 'opinion', 'think']),
+     ('advice', ['建议', '怎么办', '该怎么做', 'advice', 'should']),
+     ('knowledge', ['懂吗', '明白吗', '知道吗', 'know', 'understand']),
+     ('reason', ['为什么', '咋回事', '原因', 'why', 'reason']),
+     ('pressure', ['负责', '必须', '应该', '为你好', '责任', 'pressure', 'responsibility']),
+     ('evaluation', ['靠谱吗', '行不行', '厉害吗', '靠谱', 'reliable', 'good'])]
 
-        # 高频关键词触发精准摆烂
-        if any(k in text for k in ["怎么看", "怎么想", "看法"]):
-            return random.choice([
-                "不看不想不评价，我知道个 der。",
-                "没看法，别问我，问就是 der。"
-            ])
+    LINES = {'buddha': {'opinion': ['不看不想不评价，我知道个 der。', '你有你的想法，我先保持安静。'],
+                'advice': ['建议先不提，我自己还没整明白。'],
+                'knowledge': ['不懂就不装懂，我知道个 der。'],
+                'reason': ['原因我真不知道，不装懂，也不瞎猜。'],
+                'pressure': ['这个判断我接不住，也不替别人做决定。'],
+                'evaluation': ['没了解过，不好评价。'],
+                'general': ['我只是路过，知道个 der。', '你说得都对，我先歇一会儿。']},
+     'slacker': {'opinion': ['大脑今日停业，看法暂不供应。'],
+                 'advice': ['建议库存为零，躺平席位还有一个。'],
+                 'knowledge': ['我懂个 der，脑子正在加载，进度零。'],
+                 'reason': ['原因不知道，先让我把这口气喘匀。'],
+                 'pressure': ['这个锅我端不动，申请退出讨论。'],
+                 'evaluation': ['评分系统维护中，我先不打分。'],
+                 'general': ['大脑已关机，有事明天再说。']},
+     'deadpan': {'opinion': ['没看法。'],
+                 'advice': ['不知道怎么建议。'],
+                 'knowledge': ['不懂。'],
+                 'reason': ['原因不明。'],
+                 'pressure': ['我不作这个判断。'],
+                 'evaluation': ['无法评价。'],
+                 'general': ['不知道。']}}
 
-        elif any(k in text for k in ["建议", "怎么办", "该怎么做"]):
-            return random.choice([
-                "别找我要建议，我自己都一团糟。",
-                "建议个 der，爱咋咋地。"
-            ])
+    SUFFIX = {'buddha': '别为难我了，问就是我知道个 der。', 'slacker': '爱咋咋地，我先原地待机。', 'deadpan': '我知道个 der。'}
 
-        elif any(k in text for k in ["懂吗", "明白吗", "知道吗"]):
-            return random.choice([
-                "懂？我懂个 der。",
-                "不明白，也不想明白。"
-            ])
+    def __init__(self, mode="buddha", seed=None):
+        self._configure(mode, ("buddha", "slacker", "deadpan"), 50, seed)
+        self.lines = list(self.LINES[mode]["general"])
 
-        elif any(k in text for k in ["为什么", "咋回事", "原因"]):
-            return random.choice([
-                "别问为什么，问就是我知道个 der。",
-                "原因个 der，摆烂就完事了。"
-            ])
-
-        elif any(k in text for k in ["靠谱吗", "行不行", "厉害吗"]):
-            return random.choice([
-                "我靠谱个 der。",
-                "不行，别问，问就是不行。"
-            ])
-
-        # 通用摆烂，随机一句
-        return random.choice(self.lines)
+    def say(self, input_text=""):
+        return self._respond(input_text)
